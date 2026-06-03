@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tính Đoàn Phí Công Đoàn – Lưu hành nội bộ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #C8102E; --red-dark: #9B0A22; --red-light: #FDEAED; --red-mid: #F2A0AE;
+    --gold: #FFCD00; --gold-dark: #C9A100; --gold-light: #FFF8DC;
+    --green: #1A7A4A; --green-light: #E8F5EE;
+    --orange: #D45D00; --orange-light: #FFF0E5;
+    --bg: #F7F5F2; --white: #FFFFFF;
+    --text: #1A1A1A; --text-muted: #6B6460;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  }
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2rem 1rem 4rem;
+    color: var(--text);
+  }
+
+  /* CONFIDENTIAL BANNER */
+  .confidential-banner {
+    width: 100%; max-width: 480px;
+    background: var(--red-dark);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 16px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .confidential-banner svg { flex-shrink: 0; opacity: 0.85; }
+
+  header {
+    width: 100%; max-width: 480px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 2rem;
+  }
+  .star-icon { width: 48px; height: 48px; flex-shrink: 0; }
+  header h1 { font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--red-dark); }
+  header p { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 400; }
+
+  .card {
+    background: var(--white); border-radius: 16px;
+    box-shadow: var(--shadow);
+    width: 100%; max-width: 480px;
+    padding: 1.75rem; margin-bottom: 1rem;
+  }
+  .label {
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  input[type="text"] {
+    width: 100%; font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 24px; font-weight: 500; color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px 60px 14px 16px; background: var(--bg);
+    outline: none; transition: border-color 0.2s; letter-spacing: 0.01em;
+  }
+  input[type="text"]:focus { border-color: var(--red); background: var(--white); }
+  input[type="text"]::placeholder { color: #C0BEBB; font-size: 18px; font-weight: 300; }
+  .currency-tag { position: absolute; right: 14px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .words { font-size: 12px; color: var(--red); margin-top: 8px; min-height: 16px; font-style: italic; }
+  .formula-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-light); color: var(--red-dark);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 12px; font-weight: 500; margin-top: 14px;
+  }
+
+  /* MỨC TRẦN BOX */
+  .tran-box {
+    background: var(--orange-light);
+    border: 1px solid rgba(212,93,0,0.18);
+    border-radius: 12px; padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .tran-box-title {
+    font-size: 11px; font-weight: 600; color: var(--orange);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+  }
+  .tran-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tran-item { background: #fff; border-radius: 8px; padding: 8px 12px; }
+  .tran-item-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
+  .tran-item-val { font-size: 14px; font-weight: 600; color: var(--orange); }
+  .tran-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; font-style: italic; }
+
+  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 480px; margin-bottom: 1rem; }
+  .result-card {
+    background: var(--white); border-radius: 16px;
+    box-shadow: var(--shadow); padding: 1.25rem 1.25rem 1rem;
+    position: relative; overflow: hidden;
+  }
+  .result-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: var(--red); border-radius: 16px 16px 0 0;
+  }
+  .result-card.year::before { background: var(--gold-dark); }
+  .result-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+  .result-value { font-size: 20px; font-weight: 600; color: var(--red-dark); line-height: 1.15; word-break: break-all; }
+  .result-card.year .result-value { color: var(--gold-dark); }
+  .result-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* CẢNH BÁO TRẦN */
+  .tran-alert {
+    display: none; width: 100%; max-width: 480px;
+    background: var(--orange-light);
+    border: 1px solid rgba(212,93,0,0.25);
+    border-left: 4px solid var(--orange);
+    border-radius: 10px; padding: 12px 16px;
+    margin-bottom: 1rem; font-size: 13px;
+  }
+  .tran-alert strong { color: var(--orange); font-weight: 600; }
+  .tran-alert p { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+
+  /* ĐÃ ÁP TRẦN */
+  .applied-tran {
+    display: none; width: 100%; max-width: 480px;
+    background: var(--green-light);
+    border: 1px solid rgba(26,122,74,0.2);
+    border-left: 4px solid var(--green);
+    border-radius: 10px; padding: 12px 16px;
+    margin-bottom: 1rem; font-size: 13px;
+  }
+  .applied-tran strong { color: var(--green); font-weight: 600; }
+  .applied-tran p { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+
+  .detail-card {
+    background: var(--white); border-radius: 16px;
+    box-shadow: var(--shadow); width: 100%; max-width: 480px;
+    overflow: hidden; margin-bottom: 1rem; display: none;
+  }
+  .detail-header {
+    padding: 14px 1.5rem; background: var(--red-dark); color: var(--white);
+    font-size: 13px; font-weight: 500; letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .detail-table { width: 100%; border-collapse: collapse; }
+  .detail-table tr { border-bottom: 1px solid var(--border); }
+  .detail-table tr:last-child { border-bottom: none; }
+  .detail-table td { padding: 11px 1.5rem; font-size: 13px; }
+  .detail-table td:first-child { color: var(--text-muted); }
+  .detail-table td:last-child { text-align: right; font-weight: 500; }
+  .row-tran td { background: var(--orange-light) !important; }
+  .row-tran td:last-child { color: var(--orange) !important; font-weight: 600 !important; }
+  .row-final td { background: var(--red-light) !important; }
+  .row-final td:last-child { color: var(--red-dark) !important; font-weight: 700 !important; }
+  .row-final td:first-child { font-weight: 600; color: var(--red-dark) !important; }
+
+  .reset-btn {
+    background: none; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 10px 20px; font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px; color: var(--text-muted); cursor: pointer;
+    display: none; margin: 0 auto 0.5rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  footer {
+    width: 100%; max-width: 480px;
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem; margin-top: 1rem;
+    text-align: center; font-size: 11px; color: var(--text-muted); line-height: 1.7;
+  }
+  footer .conf-footer {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--red-light); color: var(--red-dark);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  @media (max-width: 400px) {
+    input[type="text"] { font-size: 20px; }
+    .result-value { font-size: 17px; }
+    .tran-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  Lưu hành nội bộ – Không phát tán ra ngoài
+</div>
+
+<header>
+  <svg class="star-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="24" cy="24" r="24" fill="#C8102E"/>
+    <polygon points="24,10 26.9,19.1 36.5,19.1 29,25.2 31.6,34.4 24,28.8 16.4,34.4 19,25.2 11.5,19.1 21.1,19.1" fill="#FFCD00"/>
+  </svg>
+  <div>
+    <h1>Tính Đoàn Phí Công Đoàn</h1>
+    <p>Công cụ tự tính cho đoàn viên</p>
+  </div>
+</header>
+
+<div class="card">
+  <div class="label">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    Lương cơ bản (lương đóng BHXH)
+  </div>
+  <div class="input-wrap">
+    <input type="text" id="luong-input" placeholder="0" oninput="calc(this)" inputmode="numeric" autocomplete="off" />
+    <span class="currency-tag">VNĐ</span>
+  </div>
+  <div class="words" id="words"></div>
+  <div class="formula-tag">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Đoàn phí = 0,5% × Lương cơ bản &nbsp;|&nbsp; Tối đa = 10% × Lương cơ sở Nhà nước
+  </div>
+
+  <!-- MỨC TRẦN -->
+  <div class="tran-box">
+    <div class="tran-box-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      Mức trần đoàn phí (10% × Lương cơ sở Nhà nước)
+    </div>
+    <div class="tran-grid">
+      <div class="tran-item">
+        <div class="tran-item-label">Đến 30/6/2026 &nbsp;(2.340.000 đ)</div>
+        <div class="tran-item-val">234.000 đ/tháng</div>
+      </div>
+      <div class="tran-item">
+        <div class="tran-item-label">Từ 1/7/2026 &nbsp;(2.530.000 đ)</div>
+        <div class="tran-item-val">253.000 đ/tháng</div>
+      </div>
+    </div>
+    <div class="tran-note">Nếu 0,5% × lương cơ bản vượt mức trần, đoàn phí thực tế chỉ bằng mức trần.</div>
+  </div>
+</div>
+
+<!-- CẢNH BÁO VƯỢT TRẦN -->
+<div class="tran-alert" id="tran-alert">
+  <strong>⚠ Vượt mức trần – Đoàn phí được giới hạn lại</strong>
+  <p id="tran-alert-msg"></p>
+</div>
+
+<!-- ĐÃ ÁP TRẦN THÀNH CÔNG -->
+<div class="applied-tran" id="applied-ok" style="display:none">
+  <strong id="applied-ok-title">✓ Đoàn phí trong giới hạn tối đa</strong>
+  <p id="applied-ok-msg"></p>
+</div>
+
+<div class="results">
+  <div class="result-card">
+    <div class="result-label">Hàng tháng</div>
+    <div class="result-value" id="monthly">—</div>
+    <div class="result-sub" id="monthly-sub"></div>
+  </div>
+  <div class="result-card year">
+    <div class="result-label">Hàng năm</div>
+    <div class="result-value" id="yearly">—</div>
+    <div class="result-sub" id="yearly-sub"></div>
+  </div>
+</div>
+
+<div class="detail-card" id="detail-card">
+  <div class="detail-header">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Chi tiết tính toán
+  </div>
+  <table class="detail-table" id="detail-table">
+    <tr>
+      <td>Lương cơ bản</td>
+      <td id="d-luong">—</td>
+    </tr>
+    <tr>
+      <td>Đoàn phí tính theo 0,5%</td>
+      <td id="d-tinh">—</td>
+    </tr>
+    <tr class="row-tran" id="row-tran" style="display:none">
+      <td id="d-tran-label">Mức trần (10% × lương cơ sở)</td>
+      <td id="d-tran-val">—</td>
+    </tr>
+    <tr class="row-final">
+      <td>Đoàn phí thực tế / tháng</td>
+      <td id="d-month">—</td>
+    </tr>
+    <tr class="row-final">
+      <td>Đoàn phí thực tế / năm (× 12)</td>
+      <td id="d-year">—</td>
+    </tr>
+  </table>
+</div>
+
+<button class="reset-btn" id="reset-btn" onclick="resetAll()">↺ Nhập lại</button>
+
+<footer>
+  <div class="conf-footer">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Tài liệu lưu hành nội bộ
+  </div><br>
+  Căn cứ: Quyết định 1908/QĐ-TLĐ – Tổng Liên đoàn Lao động Việt Nam<br>
+  Mức lương cơ sở: 2.340.000 đ (đến 30/6/2026) · 2.530.000 đ (từ 1/7/2026) – NĐ 161/2026/NĐ-CP<br>
+  Tài liệu này chỉ dùng trong nội bộ công ty, không được sao chép hoặc phát tán ra ngoài.
+</footer>
+
+<script>
+  // Mức lương cơ sở & trần
+  const LUONG_CO_SO_CU = 2340000;   // đến 30/6/2026
+  const LUONG_CO_SO_MOI = 2530000;  // từ 1/7/2026
+  const TRAN_CU  = Math.round(LUONG_CO_SO_CU * 0.10);   // 234.000
+  const TRAN_MOI = Math.round(LUONG_CO_SO_MOI * 0.10);  // 253.000
+
+  // Xác định mức trần hiện tại (theo ngày thực tế)
+  function getTranHienTai() {
+    const now = new Date();
+    const cutoff = new Date('2026-07-01');
+    return now >= cutoff ? TRAN_MOI : TRAN_CU;
+  }
+  function getTranLabel() {
+    const now = new Date();
+    const cutoff = new Date('2026-07-01');
+    return now >= cutoff
+      ? 'Mức trần (10% × 2.530.000 đ – từ 1/7/2026)'
+      : 'Mức trần (10% × 2.340.000 đ – đến 30/6/2026)';
+  }
+
+  function fmt(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+  function toWords(n) {
+    if (!n || n === 0) return '';
+    if (n >= 1_000_000_000) {
+      const t = (n/1e9).toFixed(n%1e9===0?0:3).replace(/\.?0+$/,'');
+      return t + ' tỷ đồng';
+    }
+    if (n >= 1_000_000) {
+      const t = (n/1e6).toFixed(n%1e6===0?0:3).replace(/\.?0+$/,'');
+      return t + ' triệu đồng';
+    }
+    if (n >= 1_000) {
+      const t = (n/1e3).toFixed(n%1e3===0?0:3).replace(/\.?0+$/,'');
+      return t + ' nghìn đồng';
+    }
+    return n + ' đồng';
+  }
+
+  function calc(input) {
+    const raw = input.value.replace(/[^\d]/g, '');
+    if (!raw) { input.value = ''; clearAll(); return; }
+    const num = parseInt(raw, 10);
+    input.value = num.toLocaleString('vi-VN');
+
+    const tinhTheo = Math.round(num * 0.005);
+    const tran = getTranHienTai();
+    const vuotTran = tinhTheo > tran;
+    const monthly = vuotTran ? tran : tinhTheo;
+    const yearly  = monthly * 12;
+
+    // Words
+    document.getElementById('words').textContent = toWords(num) ? '≈ ' + toWords(num) : '';
+
+    // Result cards
+    document.getElementById('monthly').textContent = fmt(monthly);
+    document.getElementById('monthly-sub').textContent = toWords(monthly);
+    document.getElementById('yearly').textContent = fmt(yearly);
+    document.getElementById('yearly-sub').textContent = toWords(yearly);
+
+    // Alert / OK
+    const alertEl = document.getElementById('tran-alert');
+    const okEl = document.getElementById('applied-ok');
+    if (vuotTran) {
+      alertEl.style.display = 'block';
+      okEl.style.display = 'none';
+      document.getElementById('tran-alert-msg').textContent =
+        '0,5% × ' + fmt(num) + ' = ' + fmt(tinhTheo) + ' — vượt mức trần ' + fmt(tran) + '/tháng. Đoàn phí thực tế được giới hạn còn ' + fmt(tran) + '/tháng.';
+    } else {
+      alertEl.style.display = 'none';
+      okEl.style.display = 'block';
+      document.getElementById('applied-ok-title').textContent = '✓ Đoàn phí trong giới hạn tối đa';
+      document.getElementById('applied-ok-msg').textContent =
+        '0,5% × ' + fmt(num) + ' = ' + fmt(tinhTheo) + ' ≤ mức trần ' + fmt(tran) + '/tháng.';
+    }
+
+    // Detail table
+    document.getElementById('d-luong').textContent = fmt(num);
+    document.getElementById('d-tinh').textContent = fmt(tinhTheo);
+    document.getElementById('d-tran-label').textContent = getTranLabel();
+    document.getElementById('d-tran-val').textContent = fmt(tran);
+    document.getElementById('row-tran').style.display = vuotTran ? '' : 'none';
+    document.getElementById('d-month').textContent = fmt(monthly);
+    document.getElementById('d-year').textContent = fmt(yearly);
+
+    document.getElementById('detail-card').style.display = 'block';
+    document.getElementById('reset-btn').style.display = 'block';
+  }
+
+  function clearAll() {
+    document.getElementById('words').textContent = '';
+    ['monthly','yearly'].forEach(id => { document.getElementById(id).textContent = '—'; });
+    ['monthly-sub','yearly-sub'].forEach(id => { document.getElementById(id).textContent = ''; });
+    document.getElementById('tran-alert').style.display = 'none';
+    document.getElementById('applied-ok').style.display = 'none';
+    document.getElementById('detail-card').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+  }
+
+  function resetAll() {
+    document.getElementById('luong-input').value = '';
+    clearAll();
+    document.getElementById('luong-input').focus();
+  }
+</script>
+</body>
+</html>
